@@ -111,6 +111,10 @@ class KMeansWebHandler(BaseHTTPRequestHandler):
             self._handle_students_query(parse_qs(parsed.query))
             return
 
+        if path == "/api/students/export":
+            self._handle_students_export(parse_qs(parsed.query))
+            return
+
         # Static file serving dari web/
         rel = "index.html" if path in ("/", "") else path.lstrip("/")
         target = (WEB_DIR / rel).resolve()
@@ -144,13 +148,9 @@ class KMeansWebHandler(BaseHTTPRequestHandler):
 
         self._send_json({"error": "Endpoint tidak ditemukan"}, status=404)
 
-    def _handle_students_query(self, params: dict[str, list[str]]) -> None:
-        if STATE.df is None:
-            self._send_json({"error": "Dataset belum tersedia"}, status=500)
-            return
-
+    def _filter_students_df(self, params: dict[str, list[str]]) -> tuple[pd.DataFrame, str, str]:
         df = STATE.df
-        k = params.get("k", [str(STATE.dashboard_data.get("default_k", 4))])[0]
+        k = params.get("k", [str(STATE.dashboard_data.get("default_k", 6))])[0]
         cluster_col = f"cluster_k{k}" if f"cluster_k{k}" in df.columns else "cluster"
 
         mask = pd.Series(True, index=df.index)
@@ -178,8 +178,6 @@ class KMeansWebHandler(BaseHTTPRequestHandler):
             )
 
         filtered = df[mask]
-        total = int(len(filtered))
-
         sort_by = params.get("sort_by", ["total_clicks"])[0]
         sort_dir = params.get("sort_dir", ["desc"])[0]
         allowed_sorts = {
@@ -189,6 +187,40 @@ class KMeansWebHandler(BaseHTTPRequestHandler):
         }
         if sort_by in allowed_sorts:
             filtered = filtered.sort_values(sort_by, ascending=(sort_dir == "asc"))
+        return filtered, cluster_col, str(k)
+
+    def _handle_students_export(self, params: dict[str, list[str]]) -> None:
+        if STATE.df is None:
+            self._send_json({"error": "Dataset belum tersedia"}, status=500)
+            return
+
+        filtered, cluster_col, k_str = self._filter_students_df(params)
+        export_cols = [
+            "id_student", "code_module", "code_presentation", "gender", "age_band",
+            "highest_education", "final_result", "total_clicks", "active_days",
+            "clicks_per_active_day", "activity_diversity", "ratio_content",
+            "ratio_collaborative", "ratio_practice", "ratio_exploratory",
+            "early_clicks_ratio", "avg_score", "assessments_submitted",
+            "timeliness_score", cluster_col,
+        ]
+        out_df = filtered[export_cols].rename(columns={cluster_col: f"cluster_k{k_str}"})
+        csv_bytes = out_df.to_csv(index=False).encode("utf-8-sig")
+
+        filename = f"educluster_students_k{k_str}.csv"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/csv; charset=utf-8")
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Content-Length", str(len(csv_bytes)))
+        self.end_headers()
+        self.wfile.write(csv_bytes)
+
+    def _handle_students_query(self, params: dict[str, list[str]]) -> None:
+        if STATE.df is None:
+            self._send_json({"error": "Dataset belum tersedia"}, status=500)
+            return
+
+        filtered, cluster_col, _ = self._filter_students_df(params)
+        total = int(len(filtered))
 
         page = max(1, int(params.get("page", ["1"])[0]))
         page_size = min(100, max(5, int(params.get("page_size", ["15"])[0])))

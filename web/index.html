@@ -1,21 +1,219 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EduCluster — Pengelompokan Gaya Belajar & Perilaku Siswa E-Learning (K-Means)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
-<body>
+<body class="in-landing">
+  <!-- Halaman Awal Interaktif (Landing Overlay) -->
+  <section class="landing-overlay" id="landingOverlay" aria-label="Halaman Awal EduCluster">
+    <canvas class="landing-canvas" id="landingCanvas" aria-hidden="true"></canvas>
+    <div class="landing-vignette" aria-hidden="true"></div>
+
+    <div class="landing-shell">
+      <!-- Navbar Minimalis -->
+      <header class="landing-nav" id="landingNav">
+        <div class="brand">
+          <div class="brand-icon"><span>KM</span></div>
+          <div>
+            <div class="brand-title landing-brand-title">EduCluster</div>
+            <div class="brand-sub">K-Means Learning Analytics</div>
+          </div>
+        </div>
+        <div class="landing-nav-actions">
+          <span class="landing-dataset-tag">
+            <span class="pulse small"></span>
+            OULAD • 32.593 Siswa
+          </span>
+          <button type="button" class="icon-btn theme-toggle-btn landing-theme-btn" aria-label="Ganti Tema"></button>
+        </div>
+      </header>
+
+      <!-- Hero Utama 2 Kolom -->
+      <div class="landing-hero">
+        <div class="landing-copy">
+          <div class="landing-eyebrow">
+            <span class="eyebrow-dot"></span>
+            MACHINE LEARNING • UNSUPERVISED K-MEANS CLUSTERING
+          </div>
+          <h1 class="landing-title">
+            Pahami Gaya Belajar Siswa
+            <span class="landing-gradient-text">Secara Cerdas & Interaktif</span>
+          </h1>
+          <p class="landing-subtitle">
+            Platform analitik e-learning yang mengolah <strong>10,65 juta log interaksi VLE</strong> menjadi <strong>6 profil gaya belajar</strong> menggunakan algoritma <strong>K-Means Clustering</strong> — lengkap dengan visualisasi PCA 2D, evaluasi klaster, dan simulasi prediksi real-time.
+          </p>
+
+          <div class="landing-cta-group">
+            <button type="button" class="btn-enter magnetic-btn ripple" id="enterDashboardBtn">
+              <span class="btn-sheen" aria-hidden="true"></span>
+              <span>Masuk ke Dashboard</span>
+              <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <button type="button" class="btn-secondary-landing ripple" id="enterSimBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+              <span>Coba Simulasi Cepat</span>
+            </button>
+          </div>
+
+          <div class="landing-mini-stats">
+            <div class="lms-item">
+              <strong data-landing-count="32593" data-fmt="int">32.593</strong>
+              <span>Enrollments</span>
+            </div>
+            <div class="lms-divider"></div>
+            <div class="lms-item">
+              <strong data-landing-count="10.65" data-fmt="jt">10,65 Jt</strong>
+              <span>Log Interaksi VLE</span>
+            </div>
+            <div class="lms-divider"></div>
+            <div class="lms-item">
+              <strong data-landing-count="12" data-fmt="int">12</strong>
+              <span>Fitur Perilaku</span>
+            </div>
+            <div class="lms-divider"></div>
+            <div class="lms-item">
+              <strong data-landing-count="6" data-fmt="int">6</strong>
+              <span>Klaster Optimal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Showcase 3D Tilt Preview -->
+        <div class="landing-showcase">
+          <div class="tilt-card" id="landingTiltCard">
+            <div class="tilt-glow" aria-hidden="true"></div>
+            <div class="showcase-head">
+              <span class="showcase-badge" id="scBadge" style="--sc-color:#10B981;">Klaster 5 • Unggulan</span>
+              <span class="showcase-k">K = 6 Optimal</span>
+            </div>
+
+            <div class="showcase-profile">
+              <h3 id="scTitle">Pembelajar Intensif & Mandiri</h3>
+              <p id="scSub">Aktivitas tinggi di materi inti & latihan dengan tingkat kelulusan tertinggi.</p>
+            </div>
+
+            <div class="showcase-metrics">
+              <div>
+                <span>Rata² Klik</span>
+                <strong id="scClicks">3.784</strong>
+              </div>
+              <div>
+                <span>Rata² Nilai</span>
+                <strong id="scScore">78,9</strong>
+              </div>
+              <div>
+                <span>Kelulusan</span>
+                <strong id="scPass" style="color:#10B981;">82,9%</strong>
+              </div>
+            </div>
+
+            <div class="showcase-bar-wrap">
+              <div class="showcase-bar-label">
+                <span>Dominasi Aktivitas</span>
+                <strong id="scDomVal">48,0% Konten</strong>
+              </div>
+              <div class="showcase-track">
+                <div class="showcase-fill" id="scFill" style="width:83%;background:#10B981;"></div>
+              </div>
+            </div>
+
+            <div class="showcase-pills" role="tablist" aria-label="Pratinjau Klaster">
+              <button type="button" class="sc-pill active" data-sc="intensive" style="--p-color:#10B981;">Intensif</button>
+              <button type="button" class="sc-pill" data-sc="forum" style="--p-color:#F59E0B;">Forum</button>
+              <button type="button" class="sc-pill" data-sc="quiz" style="--p-color:#6366F1;">Kuis</button>
+              <button type="button" class="sc-pill" data-sc="content" style="--p-color:#06B6D4;">Konten</button>
+              <button type="button" class="sc-pill" data-sc="atrisk" style="--p-color:#EF4444;">At-Risk</button>
+            </div>
+
+            <div class="showcase-footer-hint">
+              <span>Klik area kosong latar belakang untuk memicu gelombang klaster</span>
+            </div>
+          </div>
+
+          <!-- Floating Badges -->
+          <div class="float-chip chip-a">
+            <span class="fc-dot" style="background:#10B981;"></span>
+            <span>Silhouette <strong>0,3144</strong></span>
+          </div>
+          <div class="float-chip chip-b">
+            <span class="fc-dot" style="background:#6366F1;"></span>
+            <span>Live <strong>scikit-learn</strong> API</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Jump Feature Cards -->
+      <div class="landing-features">
+        <button type="button" class="lf-card" data-jump="visualisasi">
+          <div class="lf-icon" style="background:rgba(99,102,241,0.14);color:#6366f1;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="7" r="1.5"/><circle cx="17" cy="17" r="1.5"/></svg>
+          </div>
+          <div>
+            <strong>Peta Klaster PCA 2D</strong>
+            <span>Proyeksi interaktif, centroid, & radar gaya belajar</span>
+          </div>
+          <span class="lf-arrow">→</span>
+        </button>
+
+        <button type="button" class="lf-card" data-jump="modul">
+          <div class="lf-icon" style="background:rgba(16,185,129,0.14);color:#10b981;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </div>
+          <div>
+            <strong>Live Re-Clustering Modul</strong>
+            <span>Latih ulang K-Means real-time pada modul AAA–GGG</span>
+          </div>
+          <span class="lf-arrow">→</span>
+        </button>
+
+        <button type="button" class="lf-card" data-jump="prediksi">
+          <div class="lf-icon" style="background:rgba(6,182,212,0.14);color:#06b6d4;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </div>
+          <div>
+            <strong>Simulasi Prediksi Siswa</strong>
+            <span>Klasifikasi profil baru & rekomendasi pedagogis</span>
+          </div>
+          <span class="lf-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Progress Bar Scroll -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Background Ambient Mesh Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Mobile Header Bar -->
+  <div class="mobile-bar">
+    <button type="button" class="icon-btn" id="mobileMenuBtn" aria-label="Buka Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="mobile-brand">EduCluster</div>
+    <button type="button" class="icon-btn theme-toggle-btn" aria-label="Ganti Tema"></button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
   <div class="app-shell">
     <!-- Sidebar Navigasi -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-icon">KM</div>
+        <div class="brand-icon">
+          <span>KM</span>
+        </div>
         <div>
           <div class="brand-title">EduCluster</div>
           <div class="brand-sub">K-Means Learning Analytics</div>
@@ -24,28 +222,35 @@
 
       <nav class="nav-menu" aria-label="Navigasi Utama">
         <a href="#ringkasan" class="nav-link active" data-section="ringkasan">
-          <span class="nav-dot"></span> Ringkasan & Klaster
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Ringkasan & Klaster</span>
         </a>
         <a href="#visualisasi" class="nav-link" data-section="visualisasi">
-          <span class="nav-dot"></span> Visualisasi & Evaluasi
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Visualisasi & Evaluasi</span>
         </a>
         <a href="#modul" class="nav-link" data-section="modul">
-          <span class="nav-dot"></span> Analisis Per Modul
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Analisis Per Modul</span>
         </a>
         <a href="#prediksi" class="nav-link" data-section="prediksi">
-          <span class="nav-dot"></span> Simulasi Prediksi Siswa
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span>Simulasi Prediksi Siswa</span>
         </a>
         <a href="#eksplorasi" class="nav-link" data-section="eksplorasi">
-          <span class="nav-dot"></span> Eksplorasi Data Siswa
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Eksplorasi Data Siswa</span>
         </a>
         <a href="#metodologi" class="nav-link" data-section="metodologi">
-          <span class="nav-dot"></span> Metodologi & Fitur
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Metodologi & Fitur</span>
         </a>
       </nav>
 
       <div class="sidebar-card">
         <div class="sidebar-card-label">Konfigurasi Jumlah Klaster</div>
         <div class="k-selector" id="kSelector" role="group" aria-label="Pilih nilai K">
+          <span class="k-slider-indicator" id="kSliderIndicator" aria-hidden="true"></span>
           <button type="button" class="k-btn" data-k="3">K=3</button>
           <button type="button" class="k-btn" data-k="4">K=4</button>
           <button type="button" class="k-btn" data-k="5">K=5</button>
@@ -55,6 +260,17 @@
       </div>
 
       <div class="sidebar-footer">
+        <button type="button" class="btn-back-landing" id="backToLandingBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Halaman Awal</span>
+        </button>
+        <div class="theme-row">
+          <span class="theme-label">Tampilan Tema</span>
+          <button type="button" class="theme-pill theme-toggle-btn" id="themeToggleBtn" aria-label="Ganti Tema">
+            <span class="theme-pill-icon"></span>
+            <span class="theme-pill-text">Mode Gelap</span>
+          </button>
+        </div>
         <div class="status-pill">
           <span class="pulse"></span>
           <span id="serverStatusText">Dataset OULAD Terhubung</span>
@@ -65,15 +281,34 @@
 
     <!-- Konten Utama -->
     <main class="main-content">
-      <!-- Top Header -->
-      <header class="topbar">
-        <div>
-          <span class="eyebrow">PLATFORM ANALITIK E-LEARNING • ALGORITMA K-MEANS CLUSTERING</span>
+      <!-- Sticky Transparent-to-Blur Editorial Navbar -->
+      <div class="sticky-dash-nav" id="stickyDashNav">
+        <div class="sdn-left">
+          <span class="sdn-label">Edisi Analitik</span>
+          <span class="sdn-dot"></span>
+          <span class="sdn-title" id="stickySectionTitle">Ringkasan & Klaster</span>
+        </div>
+        <div class="sdn-right">
+          <span class="sdn-meta">OULAD • 32.593 Siswa</span>
+        </div>
+      </div>
+
+      <!-- Top Hero Header -->
+      <header class="topbar hero-card reveal-up">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            PLATFORM ANALITIK E-LEARNING • ALGORITMA K-MEANS CLUSTERING
+          </span>
           <h1>Pengelompokan Gaya Belajar dan Perilaku Siswa</h1>
+          <p class="hero-desc">Eksplorasi pola interaksi <strong>10,65 juta log VLE</strong> dan performa akademik secara interaktif untuk memetakan gaya belajar serta mendeteksi risiko Putus Studi sejak dini.</p>
         </div>
         <div class="topbar-actions">
           <div class="pill-badge" id="activeKBadge">Model Aktif: K = 6</div>
-          <a href="#prediksi" class="btn btn-primary">Uji Profil Siswa</a>
+          <a href="#prediksi" class="btn btn-primary ripple">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            Uji Profil Siswa
+          </a>
         </div>
       </header>
 
@@ -83,11 +318,12 @@
           <!-- Diisi dinamis via JS -->
         </div>
 
-        <div class="section-head">
+        <div class="section-head reveal-up">
           <div>
             <h2>Profil Klaster Gaya Belajar & Perilaku (<span id="clusterCountTitle">6</span> Klaster)</h2>
-            <p>Setiap klaster terbentuk secara unsupervised dari 12 fitur interaksi VLE, proporsi gaya belajar, kedisiplinan waktu, dan performa asesmen.</p>
+            <p>Klik kartu klaster untuk langsung memfilter siswa pada tabel eksplorasi di bawah. Terbentuk unsupervised dari 12 fitur perilaku VLE & asesmen.</p>
           </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearClusterFilterBtn" style="display:none;">Reset Filter Klaster</button>
         </div>
 
         <div class="cluster-cards-grid" id="clusterCardsGrid">
@@ -97,12 +333,12 @@
 
       <!-- Section 2: Visualisasi & Evaluasi K-Means -->
       <section id="visualisasi" class="section-block">
-        <div class="section-head">
+        <div class="section-head reveal-up">
           <div>
             <h2>Visualisasi Klaster & Evaluasi K-Means</h2>
             <p>Pemetaan reduksi dimensi PCA 2D, profil radar gaya belajar, hubungan klaster dengan kelulusan, serta validasi Elbow & Silhouette.</p>
           </div>
-          <div class="filter-inline">
+          <div class="filter-inline glass-chip">
             <label for="pcaModuleFilter">Modul:</label>
             <select id="pcaModuleFilter">
               <option value="ALL">Semua Modul (AAA–GGG)</option>
@@ -119,33 +355,55 @@
         </div>
 
         <div class="charts-grid-2">
-          <div class="card">
+          <div class="card reveal-up" id="pcaCard">
             <div class="card-header">
               <div>
-                <h3>Peta Sebaran Klaster (PCA 2D)</h3>
-                <p id="pcaSubtitle">Proyeksi 2 komponen utama beserta posisi centroid tiap klaster</p>
+                <h3>Peta Sebaran Klaster (PCA)</h3>
+                <p id="pcaSubtitle">Seret untuk memutar 3D • Scroll untuk zoom • Bintang = siswa simulasi</p>
+              </div>
+              <div class="card-actions">
+                <div class="radar-mode-toggle" role="group" aria-label="Mode PCA">
+                  <button type="button" class="rmt-btn active" id="pcaMode3DBtn">3D</button>
+                  <button type="button" class="rmt-btn" id="pcaMode2DBtn">2D</button>
+                </div>
+                <button type="button" class="radar-ctrl-btn active" id="pcaAutoBtn" title="Auto-Putar 3D">Putar</button>
+                <button type="button" class="radar-ctrl-btn" id="pcaResetBtn" title="Reset Sudut">Reset</button>
               </div>
             </div>
-            <div class="chart-wrap tall">
-              <canvas id="pcaScatterChart"></canvas>
+            <div class="chart-wrap tall radar-stage" id="pcaStage">
+              <canvas id="pca3DCanvas" class="radar-3d-canvas"></canvas>
+              <canvas id="pcaScatterChart" style="display:none;"></canvas>
+              <div class="radar-3d-tooltip" id="pca3DTooltip" aria-hidden="true"></div>
             </div>
+            <div class="radar-3d-legend" id="pca3DLegend"></div>
           </div>
 
-          <div class="card">
+          <div class="card reveal-up" style="--delay: 80ms;" id="radarCard">
             <div class="card-header">
               <div>
                 <h3>Radar Profil Gaya Belajar & Keterlibatan</h3>
-                <p>Perbandingan rata-rata 4 dimensi aktivitas VLE, skor, dan ketepatan waktu</p>
+                <p id="radarSubtitle">Seret (drag) untuk memutar 3D • Scroll untuk zoom • Klik legend untuk sorot klaster</p>
+              </div>
+              <div class="card-actions">
+                <div class="radar-mode-toggle" role="group" aria-label="Mode Radar">
+                  <button type="button" class="rmt-btn active" id="radarMode3DBtn">3D</button>
+                  <button type="button" class="rmt-btn" id="radarMode2DBtn">2D</button>
+                </div>
+                <button type="button" class="radar-ctrl-btn active" id="radarAutoBtn" title="Auto-Putar 3D">Putar</button>
+                <button type="button" class="radar-ctrl-btn" id="radarResetBtn" title="Reset Sudut Pandang">Reset</button>
               </div>
             </div>
-            <div class="chart-wrap tall">
-              <canvas id="radarStyleChart"></canvas>
+            <div class="chart-wrap tall radar-stage" id="radarStage">
+              <canvas id="radar3DCanvas" class="radar-3d-canvas"></canvas>
+              <canvas id="radarStyleChart" style="display:none;"></canvas>
+              <div class="radar-3d-tooltip" id="radar3DTooltip" aria-hidden="true"></div>
             </div>
+            <div class="radar-3d-legend" id="radar3DLegend"></div>
           </div>
         </div>
 
         <div class="charts-grid-2 mt-20">
-          <div class="card">
+          <div class="card reveal-up">
             <div class="card-header">
               <div>
                 <h3>Proporsi Hasil Akhir Akademik per Klaster</h3>
@@ -157,7 +415,7 @@
             </div>
           </div>
 
-          <div class="card">
+          <div class="card reveal-up" style="--delay: 80ms;">
             <div class="card-header">
               <div>
                 <h3>Evaluasi Jumlah Klaster Optimal (K = 2 s.d. 8)</h3>
@@ -170,22 +428,39 @@
           </div>
         </div>
 
-        <div class="card mt-20">
+        <div class="card mt-20 reveal-up">
           <div class="card-header">
             <div>
               <h3>Distribusi Total Klik Berdasarkan Jenis Aktivitas VLE (10,65 Juta Log)</h3>
               <p>Rincian aktivitas platform yang membentuk 4 dimensi gaya belajar: Konten, Kolaboratif, Praktik/Kuis, dan Eksploratif</p>
+            </div>
+            <div class="legend-inline">
+              <span><i style="background:#06B6D4"></i>Konten</span>
+              <span><i style="background:#F59E0B"></i>Kolaboratif</span>
+              <span><i style="background:#6366F1"></i>Praktik/Kuis</span>
+              <span><i style="background:#8B5CF6"></i>Eksploratif</span>
             </div>
           </div>
           <div class="chart-wrap">
             <canvas id="activityBarChart"></canvas>
           </div>
         </div>
+
+        <div class="card mt-20 reveal-up">
+          <div class="card-header">
+            <div>
+              <h3>Heatmap Centroid 12 Fitur (Z-Score)</h3>
+              <p>Rata-rata terstandardisasi setiap fitur pada masing-masing klaster (hijau/emas = di atas rata-rata, merah = di bawah rata-rata)</p>
+            </div>
+            <span class="card-tag">Validasi Fitur</span>
+          </div>
+          <div class="heatmap-wrap" id="centroidHeatmap"></div>
+        </div>
       </section>
 
       <!-- Section 3: Analisis Per Modul & Re-clustering Live -->
       <section id="modul" class="section-block">
-        <div class="section-head">
+        <div class="section-head reveal-up">
           <div>
             <h2>Perbandingan Modul Kursus & Re-Clustering Dinamis</h2>
             <p>Distribusi gaya belajar pada 7 modul OULAD (AAA–GGG) serta eksperimen K-Means langsung per modul melalui backend scikit-learn.</p>
@@ -193,7 +468,7 @@
         </div>
 
         <div class="charts-grid-2">
-          <div class="card">
+          <div class="card reveal-up">
             <div class="card-header">
               <div>
                 <h3>Statistik & Tingkat Kelulusan per Modul</h3>
@@ -217,12 +492,13 @@
             </div>
           </div>
 
-          <div class="card">
+          <div class="card reveal-up" style="--delay: 80ms;">
             <div class="card-header">
               <div>
                 <h3>Eksperimen Live K-Means per Modul</h3>
                 <p>Jalankan ulang K-Means langsung pada subset modul pilihan</p>
               </div>
+              <span class="card-tag live-tag"><span class="pulse small"></span>Live API</span>
             </div>
             <form id="reclusterForm" class="inline-form">
               <div class="field">
@@ -235,7 +511,9 @@
                 <label for="reclusterK">Jumlah Klaster (K)</label>
                 <input type="number" id="reclusterK" min="2" max="8" value="4" />
               </div>
-              <button type="submit" class="btn btn-primary">Jalankan K-Means</button>
+              <button type="submit" class="btn btn-primary ripple" id="reclusterBtn">
+                <span class="btn-label">Jalankan K-Means</span>
+              </button>
             </form>
             <div id="reclusterResult" class="recluster-result">
               <p class="muted">Klik "Jalankan K-Means" untuk menghitung klaster baru secara real-time pada subset modul yang dipilih.</p>
@@ -246,21 +524,21 @@
 
       <!-- Section 4: Simulasi Prediksi Klaster Siswa -->
       <section id="prediksi" class="section-block">
-        <div class="section-head">
+        <div class="section-head reveal-up">
           <div>
             <h2>Simulasi Klasifikasi Gaya Belajar Siswa Baru</h2>
-            <p>Masukkan parameter perilaku dan preferensi aktivitas e-learning untuk memetakan siswa ke klaster terdekat menggunakan centroid K-Means.</p>
+            <p>Geser parameter perilaku e-learning atau gunakan preset untuk melihat perpindahan klaster dan posisi bintang di peta PCA 2D secara instan.</p>
           </div>
           <div class="preset-buttons">
-            <button type="button" class="btn btn-ghost preset-btn" data-preset="intensive">Preset: Intensif</button>
-            <button type="button" class="btn btn-ghost preset-btn" data-preset="forum">Preset: Diskusi Forum</button>
-            <button type="button" class="btn btn-ghost preset-btn" data-preset="quiz">Preset: Quiz-Driven</button>
-            <button type="button" class="btn btn-ghost preset-btn" data-preset="atrisk">Preset: At-Risk</button>
+            <button type="button" class="btn btn-ghost preset-btn ripple" data-preset="intensive">Intensif</button>
+            <button type="button" class="btn btn-ghost preset-btn ripple" data-preset="forum">Diskusi Forum</button>
+            <button type="button" class="btn btn-ghost preset-btn ripple" data-preset="quiz">Quiz-Driven</button>
+            <button type="button" class="btn btn-ghost preset-btn ripple" data-preset="atrisk">At-Risk</button>
           </div>
         </div>
 
         <div class="charts-grid-2">
-          <div class="card">
+          <div class="card reveal-up">
             <form id="predictForm" class="predict-form">
               <div class="form-grid-2">
                 <div class="field">
@@ -290,9 +568,26 @@
               </div>
 
               <div class="sub-divider">Proporsi Gaya Belajar (Otomatis Dinormalisasi 100%)</div>
+
+              <!-- Live Stacked Ratio Preview Bar -->
+              <div class="ratio-live-preview" id="ratioLivePreview" aria-label="Proporsi gaya belajar ternormalisasi">
+                <div class="ratio-stacked-bar">
+                  <span id="segContent" style="width:45%;background:#06B6D4"></span>
+                  <span id="segCollab" style="width:20%;background:#F59E0B"></span>
+                  <span id="segPractice" style="width:20%;background:#6366F1"></span>
+                  <span id="segExplore" style="width:15%;background:#8B5CF6"></span>
+                </div>
+                <div class="ratio-labels" id="ratioLabels">
+                  <span><i style="background:#06B6D4"></i>Konten <strong>45%</strong></span>
+                  <span><i style="background:#F59E0B"></i>Forum <strong>20%</strong></span>
+                  <span><i style="background:#6366F1"></i>Kuis <strong>20%</strong></span>
+                  <span><i style="background:#8B5CF6"></i>Eksplor <strong>15%</strong></span>
+                </div>
+              </div>
+
               <div class="form-grid-2">
                 <div class="field">
-                  <label for="inContent">Materi & Konten (oucontent, resource) <span class="val-tag" id="valContent">45</span></label>
+                  <label for="inContent">Materi & Konten (oucontent) <span class="val-tag" id="valContent">45</span></label>
                   <input type="range" id="inContent" min="0" max="100" step="1" value="45" />
                 </div>
                 <div class="field">
@@ -304,26 +599,29 @@
                   <input type="range" id="inPractice" min="0" max="100" step="1" value="20" />
                 </div>
                 <div class="field">
-                  <label for="inExplore">Eksplorasi & Navigasi (url, home) <span class="val-tag" id="valExplore">15</span></label>
+                  <label for="inExplore">Eksplorasi & Navigasi (url) <span class="val-tag" id="valExplore">15</span></label>
                   <input type="range" id="inExplore" min="0" max="100" step="1" value="15" />
                 </div>
               </div>
 
               <div class="field mt-12">
-                <label for="inTimeliness">Ketepatan Waktu Pengumpulan (hari sebelum deadline; negatif = terlambat) <span class="val-tag" id="valTimeliness">+2</span></label>
+                <label for="inTimeliness">Ketepatan Waktu Pengumpulan (hari sebelum deadline) <span class="val-tag" id="valTimeliness">+2</span></label>
                 <input type="range" id="inTimeliness" min="-30" max="30" step="1" value="2" />
               </div>
 
-              <button type="submit" class="btn btn-primary btn-full mt-16">Prediksi Klaster Gaya Belajar</button>
+              <div class="predict-actions mt-16">
+                <button type="submit" class="btn btn-primary btn-full ripple">Prediksi Klaster Gaya Belajar</button>
+              </div>
             </form>
           </div>
 
-          <div class="card" id="predictResultCard">
+          <div class="card reveal-up" style="--delay: 80ms;" id="predictResultCard">
             <div class="card-header">
               <div>
                 <h3>Hasil Pemetaan Klaster</h3>
                 <p>Jarak Euclidean ternormalisasi (Z-score) terhadap setiap centroid klaster</p>
               </div>
+              <span class="card-tag">Real-Time</span>
             </div>
             <div id="predictOutput" class="predict-output">
               <!-- Diisi JS -->
@@ -334,16 +632,19 @@
 
       <!-- Section 5: Eksplorasi Data Siswa -->
       <section id="eksplorasi" class="section-block">
-        <div class="section-head">
+        <div class="section-head reveal-up">
           <div>
             <h2>Eksplorasi Data Siswa OULAD</h2>
-            <p>Telusuri seluruh 32.593 data pendaftaran siswa beserta fitur interaksi VLE, proporsi gaya belajar, nilai, dan label klasternya.</p>
+            <p>Klik header kolom untuk mengurutkan, atau klik baris siswa untuk membuka detail profil perilaku lengkapnya.</p>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card reveal-up">
           <div class="table-toolbar">
-            <input type="text" id="studentSearch" placeholder="Cari ID Siswa (mis. 11391) atau modul..." />
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="studentSearch" placeholder="Cari ID Siswa (mis. 11391) atau modul..." />
+            </div>
             <select id="tblModuleFilter">
               <option value="ALL">Semua Modul</option>
             </select>
@@ -357,21 +658,25 @@
             <select id="tblClusterFilter">
               <option value="ALL">Semua Klaster</option>
             </select>
+            <button type="button" class="btn btn-primary btn-sm ripple" id="exportCsvBtn" title="Unduh CSV sesuai filter aktif">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export CSV</span>
+            </button>
           </div>
 
           <div class="table-responsive">
-            <table class="data-table" id="studentsTable">
+            <table class="data-table sortable-table" id="studentsTable">
               <thead>
                 <tr>
-                  <th>ID Siswa</th>
+                  <th data-sort="id_student">ID Siswa <span class="sort-ind"></span></th>
                   <th>Modul</th>
                   <th>Hasil Akhir</th>
-                  <th>Total Klik</th>
-                  <th>Hari Aktif</th>
-                  <th>Konten %</th>
-                  <th>Forum %</th>
-                  <th>Kuis %</th>
-                  <th>Nilai Rata²</th>
+                  <th data-sort="total_clicks" class="sorted-desc">Total Klik <span class="sort-ind"></span></th>
+                  <th data-sort="active_days">Hari Aktif <span class="sort-ind"></span></th>
+                  <th data-sort="ratio_content">Konten % <span class="sort-ind"></span></th>
+                  <th data-sort="ratio_collaborative">Forum % <span class="sort-ind"></span></th>
+                  <th data-sort="ratio_practice">Kuis % <span class="sort-ind"></span></th>
+                  <th data-sort="avg_score">Nilai Rata² <span class="sort-ind"></span></th>
                   <th>Klaster Gaya Belajar</th>
                 </tr>
               </thead>
@@ -382,8 +687,8 @@
           <div class="pagination-bar">
             <span id="paginationInfo">Menampilkan data...</span>
             <div class="pagination-btns">
-              <button type="button" class="btn btn-ghost" id="prevPageBtn">Sebelumnya</button>
-              <button type="button" class="btn btn-ghost" id="nextPageBtn">Berikutnya</button>
+              <button type="button" class="btn btn-ghost btn-sm ripple" id="prevPageBtn">Sebelumnya</button>
+              <button type="button" class="btn btn-ghost btn-sm ripple" id="nextPageBtn">Berikutnya</button>
             </div>
           </div>
         </div>
@@ -391,7 +696,7 @@
 
       <!-- Section 6: Metodologi & Fitur -->
       <section id="metodologi" class="section-block">
-        <div class="section-head">
+        <div class="section-head reveal-up">
           <div>
             <h2>Metodologi Pemodelan & Rekayasa Fitur</h2>
             <p>Alur transformasi data mentah OULAD menjadi klaster gaya belajar dan perilaku siswa.</p>
@@ -399,12 +704,14 @@
         </div>
 
         <div class="method-grid">
-          <div class="card">
-            <h3>1. Sumber Data (OULAD)</h3>
+          <div class="card method-card reveal-up">
+            <div class="method-num">01</div>
+            <h3>Sumber Data (OULAD)</h3>
             <p>Menggabungkan 7 tabel relasional Open University Learning Analytics Dataset: <code>studentInfo.csv</code>, <code>studentRegistration.csv</code>, <code>courses.csv</code>, <code>assessments.csv</code>, <code>studentAssessment.csv</code>, <code>vle.csv</code>, dan 10,65 juta baris log <code>studentVle.csv</code>.</p>
           </div>
-          <div class="card">
-            <h3>2. Pengelompokan 20 Aktivitas VLE</h3>
+          <div class="card method-card reveal-up" style="--delay: 80ms;">
+            <div class="method-num">02</div>
+            <h3>Pengelompokan 20 Aktivitas VLE</h3>
             <ul class="clean-list">
               <li><strong>Konten Mandiri:</strong> <code>oucontent, resource, subpage, page, glossary, folder, htmlactivity</code></li>
               <li><strong>Kolaboratif:</strong> <code>forumng, ouwiki, oucollaborate, ouelluminate, sharedsubpage</code></li>
@@ -412,14 +719,39 @@
               <li><strong>Eksplorasi & Navigasi:</strong> <code>homepage, url, dataplus, dualpane, repeatactivity</code></li>
             </ul>
           </div>
-          <div class="card">
-            <h3>3. Pra-pemrosesan & K-Means++</h3>
+          <div class="card method-card reveal-up" style="--delay: 160ms;">
+            <div class="method-num">03</div>
+            <h3>Pra-pemrosesan & K-Means++</h3>
             <p>Sebaran klik yang miring ke kanan ditransformasikan dengan <code>log1p(total_clicks)</code>, seluruh 12 fitur dinormalisasi menggunakan <code>StandardScaler</code> (Z-score), lalu diklasterisasi memakai <code>KMeans(init='k-means++', n_init=10)</code> dan dievaluasi dengan Elbow (Inertia), Silhouette Score, dan Davies-Bouldin Index.</p>
           </div>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- Modal Detail Siswa -->
+  <div class="modal-backdrop" id="studentModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" style="margin-bottom:2px;">DETAIL PROFIL PERILAKU SISWA</span>
+          <h3 id="modalTitle">Siswa #-</h3>
+        </div>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" class="fab-top" id="backToTopBtn" aria-label="Kembali ke atas">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script src="/app.js"></script>
 </body>
